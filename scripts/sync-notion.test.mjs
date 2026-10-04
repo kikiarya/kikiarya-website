@@ -27,7 +27,8 @@ test("reject invalid slug, unknown project, invalid date, unsupported blocks and
 test("nested blocks and pagination are fully read", async () => {
   const calls = [];
   const api = async path => { calls.push(path); if (path.includes("nested")) return { results: [blocks[1]], has_more: false }; if (path.includes("start_cursor")) return { results: [blocks[1]], has_more: false }; return { results: [{ ...blocks[0], id: "nested", has_children: true }], has_more: true, next_cursor: "next" }; };
-  assert.equal((await collectBlocks(api, "root")).length, 3); assert.equal(calls.length, 3);
+  const tree = await collectBlocks(api, "root");
+  assert.equal(tree.length, 2); assert.equal(tree[0].children.length, 1); assert.equal(calls.length, 3);
 });
 test("atomic snapshot replacement, removals and failure preservation", async () => {
   const dir = await mkdtemp(join(tmpdir(), "kiki-content-")); const output = join(dir, "snapshot.json");

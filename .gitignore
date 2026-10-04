@@ -40,3 +40,7 @@ __pycache__/
 *.tsbuildinfo
 .audit-npm-cache/
 audit/
+.notion-setup/
+.vercel/
+.publishing/
+public/notion-media/

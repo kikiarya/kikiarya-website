@@ -8,6 +8,13 @@ import { createNotionApi } from "./notion-api.mjs";
 
 const text = (parts = []) => parts.map(p => p.plain_text ?? p.text?.content ?? "").join("");
 const value = (p) => p?.type === "title" ? text(p.title) : p?.type === "rich_text" ? text(p.rich_text) : p?.type === "select" ? p.select?.name : p?.type === "status" ? p.status?.name : p?.type === "url" ? p.url : "";
+export function validateSchema(schema) {
+  for (const [key, types] of Object.entries({ Title: ["title"], Slug: ["rich_text"], Kind: ["select"], Status: ["select", "status"], Published: ["date"], AllowAssistant: ["checkbox"] })) {
+    if (!types.includes(schema.properties?.[key]?.type)) throw new Error(`Notion schema: ${key} must be ${types.join("/")}`);
+  }
+  const status = schema.properties.Status;
+  if (!status[status.type]?.options?.some(option => option.name === "已发布")) throw new Error("Notion schema: missing 已发布 option");
+}
 export function extractProjectLabels(source) {
   return new Map([...source.matchAll(/"?slug"?:\s*"([^"]+)"[\s\S]*?"?title"?:\s*"([^"]+)"/g)].map(m => [m[1], m[2]]));
 }
@@ -61,6 +68,7 @@ export async function collectPages(api, sourceId) {
   let cursor;
   do {
     const result = await api(`/data_sources/${sourceId}/query`, { method: "POST", body: JSON.stringify({ page_size: 100, ...(cursor ? { start_cursor: cursor } : {}) }) });
+    if (!Array.isArray(result.results) || typeof result.has_more !== "boolean") throw new Error("Invalid page query response");
     pages.push(...result.results);
     cursor = result.has_more ? result.next_cursor : null;
     if (result.has_more && !cursor) throw new Error("Missing page cursor");
@@ -76,6 +84,7 @@ export async function collectBlocks(api, id, depth = 0) {
   let cursor;
   do {
     const result = await api(`/blocks/${id}/children?page_size=100${cursor ? `&start_cursor=${encodeURIComponent(cursor)}` : ""}`);
+    if (!Array.isArray(result.results) || typeof result.has_more !== "boolean") throw new Error("Invalid block query response");
     for (const block of result.results) {
       blocks.push({ ...block, ...(block.has_children ? { children: await collectBlocks(api, block.id, depth + 1) } : {}) });
     }
@@ -122,6 +131,7 @@ async function main() {
   const projectSource = await readFile(resolve("lib/projects.ts"), "utf8");
   const labels = extractProjectLabels(projectSource);
   const api = createNotionApi(token);
+  validateSchema(await api(`/data_sources/${sourceId}`));
   const previous = JSON.parse(await readFile(resolve("lib/content/notion-snapshot.json"), "utf8"));
   const dryRun = process.argv.includes("--dry-run");
   if (!dryRun && !previous.enabled && process.env.NOTION_ACTIVATE !== "true") throw new Error("First sync needs NOTION_ACTIVATE=true after migration review; use --dry-run first");

@@ -9,8 +9,9 @@
     "lint": "next lint",
     "content:sync": "node --env-file-if-exists=.env.local scripts/sync-notion.mjs",
     "content:build": "npm run content:sync && next build",
-    "test:content": "node --test scripts/sync-notion.test.mjs",
-    "test:assistant": "node --test scripts/assistant.test.cjs"
+    "test:content": "node --test scripts/sync-notion.test.mjs scripts/publishing.test.mjs",
+    "test:assistant": "node --test scripts/assistant.test.cjs",
+    "content:check": "node --env-file-if-exists=.env.local scripts/sync-notion.mjs --dry-run"
   },
   "dependencies": {
     "@upstash/ratelimit": "^2.1.0",
@@ -23,7 +24,8 @@
     "next": "^16.3.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "tailwind-merge": "^2.3.0"
+    "tailwind-merge": "^2.3.0",
+    "sharp": "0.35.3"
   },
   "devDependencies": {
     "@types/node": "^20",

@@ -1,0 +1,58 @@
+name: Publish Notion content
+on:
+  workflow_dispatch:
+    inputs:
+      event_id:
+        description: Notion event ID (optional)
+        required: false
+        type: string
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: notion-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: vars.CONTENT_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      NOTION_DATA_SOURCE_ID: ${{ vars.NOTION_DATA_SOURCE_ID }}
+      NOTION_ACTIVATE: ${{ vars.NOTION_ACTIVATE }}
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      PUBLISH_REVISION: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:content
+      - run: npm run test:assistant
+      - name: Install deployment CLI
+        env:
+          VERCEL_CLI_VERSION: ${{ vars.VERCEL_CLI_VERSION }}
+        run: |
+          test -n "$VERCEL_CLI_VERSION"
+          npm install --global "vercel@$VERCEL_CLI_VERSION"
+      - name: Sync, stage, verify and promote
+        run: node scripts/publish-content.mjs
+      - name: Save publishing result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publishing-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .publishing/report.json
+          if-no-files-found: ignore
+          retention-days: 30

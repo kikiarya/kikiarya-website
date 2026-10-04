@@ -56,7 +56,7 @@ export function toSections(blocks) {
   for (const block of blocks) {
     if (/^heading_[123]$/.test(block.type)) {
       if (current.blocks.length || current.id !== "body") sections.push(current);
-      current = { id: `block-${block.id}`, heading: blockText(block), level: Number(block.type.slice(-1)), paragraphs: [], blocks: [] };
+      current = { id: `block-${block.id}`, heading: (block.text || []).map(p => p.text).join(""), level: Number(block.type.slice(-1)), paragraphs: [], blocks: [] };
       // Notion headings may have children (toggle headings).
       for (const child of block.children || []) { current.blocks.push(child); current.paragraphs.push(blockText(child)); }
     } else { current.blocks.push(block); const value = blockText(block); if (value) current.paragraphs.push(value); }
