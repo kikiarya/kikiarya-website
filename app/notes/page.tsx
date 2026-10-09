@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import Container from "../../components/Container";
 import Reveal from "../../components/motion/Reveal";
 import SceneDecor from "../../components/motion/SceneDecor";
-import { notes } from "../../lib/notes";
+import { blogCategories, notes } from "../../lib/notes";
 
 export const metadata = {
   title: "Notes",
@@ -13,7 +13,6 @@ export const metadata = {
 export default async function NotesPage({ searchParams }: { searchParams: Promise<{ tag?: string }> }) {
   const { tag } = await searchParams;
   const filtered = tag ? notes.filter(note => note.tags.includes(tag)) : notes;
-  const [featured, ...rest] = filtered;
 
   return (
     <div className="notes-page relative pb-24 pt-36 md:pt-44">
@@ -29,39 +28,20 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
           </p>
         </header>
 
-        <nav aria-label="按标签浏览" className="flex flex-wrap gap-4 mb-10"><Link href="/notes" aria-current={!tag ? "page" : undefined}>全部</Link>{[...new Set(notes.flatMap(note => note.tags))].map(item => <Link key={item} href={`/notes?tag=${encodeURIComponent(item)}`} aria-current={tag === item ? "page" : undefined}>{item}</Link>)}<a href="/rss.xml">RSS ↗</a></nav>
+        <nav aria-label="按主题分类浏览" className="flex flex-wrap gap-4 mb-4"><Link href="/notes" aria-current={!tag ? "page" : undefined}>全部</Link>{blogCategories.map(item => <Link key={item} href={`/notes?tag=${encodeURIComponent(item)}`} aria-current={tag === item ? "page" : undefined}>{item}</Link>)}<a href="/rss.xml" title="用 RSS 阅读器订阅新文章">订阅 RSS ↗</a></nav>
+        <p className="mb-8 text-sm text-[var(--sakura-muted)]">按发布日期从早到晚排列</p>
         {!filtered.length ? <p>这个标签下还没有文章。</p> : null}
-        {featured ? (
-          <Reveal>
-            <Link href={`/notes/${featured.slug}`} className="note-featured group">
-              <div className="note-index-mark">{featured.number}</div>
-              <div className="note-featured-copy">
-                <div className="note-meta">
-                  <span>{featured.dateLabel}</span>
-                  <span>{featured.readingTime}</span>
-                </div>
-                <p className="note-signal">{featured.signal}</p>
-                <h2>{featured.title}</h2>
-                <p className="note-title-zh">{featured.titleZh}</p>
-                <p className="note-excerpt">{featured.excerpt}</p>
-                <div className="note-tags">
-                  {featured.tags.map((tag) => <span key={tag}>{tag}</span>)}
-                </div>
-              </div>
-              <span className="note-open">阅读全文 <ArrowUpRight size={15} /></span>
-            </Link>
-          </Reveal>
-        ) : null}
 
         <div className="notes-grid">
-          {rest.map((note, index) => (
-            <Reveal key={note.slug} delay={0.08 + index * 0.07}>
+          {filtered.map((note, index) => (
+            <Reveal key={note.slug} delay={Math.min(index * 0.07, 0.28)} className="h-full">
               <Link href={`/notes/${note.slug}`} className="note-card group">
                 <div className="note-meta"><span>{note.number}</span><span>{note.dateLabel}</span></div>
                 <p className="note-signal">{note.signal}</p>
                 <h2>{note.title}</h2>
                 <p className="note-title-zh">{note.titleZh}</p>
                 <p className="note-excerpt">{note.excerpt}</p>
+                <div className="note-tags">{note.tags.map(category => <span key={category}>{category}</span>)}</div>
                 <div className="note-card-footer">
                   <span>{note.readingTime}</span>
                   <ArrowUpRight size={15} />

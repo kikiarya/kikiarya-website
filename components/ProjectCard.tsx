@@ -26,7 +26,7 @@ function evidenceStrip(project: Project) {
 
 const overviewDescriptions: Record<string, string> = {
   "latent-action-reparameterization": "将重复的 Agent 动作压缩为潜在表示，减少生成开销，并保留工具执行所需的参数。",
-  "coding-agent-policy-optimization": "一起优化代码 Agent 的模型与运行环境，让失败后的重试、重新规划和恢复更有效。",
+  "coding-agent-policy-optimization": "一起优化代码 Agent 的模型与运行环境，让失败后的重试、重新规划和恢复更有效。新增 Kiki CLI 与 Web 控制台，支持仓库问答、代码修改、完整测试和四类记忆。",
   "openclaw-stateful-agent-runtime": "压缩反复出现的静态提示词，观察生成成本与回答质量之间的取舍。",
 };
 

@@ -3,7 +3,7 @@ import { publishedContent, contentVersion } from "../notes";
 import { projects } from "../projects";
 import type { KnowledgeChunk } from "./types";
 
-const VERSION = `2026-10-02.6:${contentVersion}`;
+const VERSION = `2026-10-09.1:${contentVersion}`;
 
 function projectChunk(
   slug: string,
@@ -73,7 +73,7 @@ function repositoryChunk(slug: string, keywords: string[]): KnowledgeChunk {
 const projectDetailsZh: Record<string, Record<string, string>> = {
   "coding-agent-policy-optimization": {
     context: "这个项目关注两件事：模型能否选择更有效的动作，以及运行环境能否帮助它从失败中恢复。通过分别调整模型和 Harness，再比较联合调整的结果，观察两层各自的作用。",
-    mechanism: "流程从定位代码开始，随后修改文件、运行测试、检查结果。模型侧将成功和失败轨迹用于 LoRA-SFT 与 GRPO；运行时则根据任务状态调整工具、上下文和验证步骤。发现进度停滞后，会尝试重试或重新规划，并通过检查点保留已有进度。",
+    mechanism: "流程从定位代码开始，随后修改文件、运行测试、检查结果。模型侧将成功和失败轨迹用于 LoRA-SFT 与 GRPO；运行时则根据任务状态调整工具、上下文和验证步骤。发现进度停滞后，会尝试重试或重新规划，并通过检查点保留已有进度。新增 Kiki CLI 支持只读问答、/edit 修改、完整测试和 /diff 审阅；Web 控制台在独立 worktree 中执行任务并展示事件、测试和补丁。写入前校验文件读取版本，冲突后重读并重新规划。四类记忆按仓库隔离，事实关联来源与版本，来源变化后失效。会话恢复校验格式完整性、仓库身份和原测试命令，保留剩余预算并重新建立读取和验证依据；中断动作不会自动重放。",
     results: "项目记录中的联合优化比基线多解决 3 个任务，解决率提高 6 个百分点，恢复率约提高 10 个百分点，平均工具调用减少 15%。评估同时比较基线、仅优化模型、仅优化 Harness 和联合优化四种设置。",
   },
   "latent-action-reparameterization": {
@@ -88,7 +88,7 @@ function projectDetails(): KnowledgeChunk[] {
     const label = project.cardTitle ?? project.title;
     const sections = [
       { key: "context", title: "背景与问题", content: project.context, keywords: ["背景", "问题", "为什么", "解决什么", "background", "problem"] },
-      { key: "mechanism", title: "实现机制", content: [project.systemDesign, project.llmWorkflow].filter(Boolean).join("\n\n"), keywords: ["怎么实现", "怎么做", "原理", "机制", "架构", "implementation", "how", "mechanism"] },
+      { key: "mechanism", title: "实现机制", content: [project.systemDesign, project.llmWorkflow, project.userFlow, project.architecture, ...(project.decisions ?? [])].filter(Boolean).join("\n\n"), keywords: ["怎么实现", "怎么做", "原理", "机制", "架构", "implementation", "how", "mechanism"] },
       { key: "results", title: "结果与验证", content: project.results, keywords: ["效果", "结果", "验证", "测试", "results", "evaluation"] },
     ];
     return sections.filter(section => section.content).map(section => ({
@@ -139,8 +139,8 @@ export const knowledgeChunks: KnowledgeChunk[] = [
   ),
   projectChunk(
     "coding-agent-policy-optimization",
-    "Coding Agent 项目同时优化模型策略与运行时 Harness，并通过进度检测、重新规划和检查点恢复跳出失败循环。",
-    ["coding agent", "代码智能体", "恢复", "recovery", "checkpoint", "swe-bench", "harness"]
+    "Coding Agent 项目同时优化模型策略与运行时 Harness，并通过进度检测、重新规划和检查点恢复跳出失败循环。新增 Kiki CLI 与 Web 控制台，支持代码修改、完整测试、文件版本保护，以及工作、事实、情景和程序型四类记忆。",
+    ["coding agent", "代码智能体", "恢复", "recovery", "checkpoint", "swe-bench", "harness", "kiki", "cli", "web", "memory", "记忆", "会话", "版本保护"]
   ),
   projectChunk(
     "openclaw-stateful-agent-runtime",

@@ -42,8 +42,8 @@ const citations: PaletteItem[] = [
     href: "/work/coding-agent-policy-optimization",
     title: "Coding agent",
     hint: "Latest",
-    answer: "Joint optimization: +6pp resolve, ~+10pp recovery, −15% tool calls.",
-    keywords: ["coding", "swe", "harness"],
+    answer: "Joint optimization: +6pp resolve, ~+10pp recovery, −15% tool calls. Now includes Kiki CLI, Web console, version guards, and four memory types.",
+    keywords: ["coding", "swe", "harness", "kiki", "cli", "memory"],
   },
   {
     href: "/work/openclaw-stateful-agent-runtime",

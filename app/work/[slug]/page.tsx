@@ -214,6 +214,15 @@ export default async function WorkDetail({
                   ) : null}
                 </Content>
               ) : null}
+              {project.slug === "coding-agent-policy-optimization" ? (
+                <Content title="Kiki · CLI & Web console" chapter="Kiki Runtime">
+                  <p>{project.userFlow}</p>
+                  <p>{project.architecture}</p>
+                  <ul className="space-y-4 list-disc pl-5">
+                    {project.decisions?.map(item => <li key={item}>{item}</li>)}
+                  </ul>
+                </Content>
+              ) : null}
               <Content
                 title="Key implementation"
                 chapter={theater ? "04 Build" : "03 Build"}

@@ -1,4 +1,5 @@
 import snapshot from "./content/notion-snapshot.json";
+import memoryDesign from "./content/agent-memory-design.json";
 import type { ContentBlock } from "./content/blocks";
 
 export type NoteSection = {
@@ -41,7 +42,7 @@ const seedNotes: Note[] = [
     date: "2026-10-02",
     dateLabel: "2026 年 10 月 2 日",
     readingTime: "约 5 分钟",
-    tags: ["Agents", "Recovery", "Runtime"],
+    tags: ["Agent"],
     signal: "记录失败 → 调整计划 → 继续执行",
     linkedProject: {
       label: "Coding Agent Policy Optimization",
@@ -81,7 +82,7 @@ const seedNotes: Note[] = [
     date: "2026-09-26",
     dateLabel: "2026 年 9 月 26 日",
     readingTime: "约 6 分钟",
-    tags: ["LAR", "Post-training", "Efficiency"],
+    tags: ["后训练", "模型"],
     signal: "从文本动作到潜在动作",
     linkedProject: {
       label: "Latent Action Reparameterization",
@@ -111,51 +112,25 @@ const seedNotes: Note[] = [
       },
     ],
   },
-  {
-    slug: "evidence-before-interface",
-    number: "03",
-    title: "Evidence before interface",
-    titleZh: "展示项目之前，先想清楚拿什么证明",
-    excerpt:
-      "一次顺利的演示让人看到效果。要把项目讲清楚，还得说明它为什么能工作、在哪些情况下会失效，以及哪些结果已经验证过。",
-    date: "2026-09-18",
-    dateLabel: "2026 年 9 月 18 日",
-    readingTime: "约 4 分钟",
-    tags: ["Evaluation", "Portfolio", "Systems"],
-    signal: "问题 → 方法 → 验证结果",
-    linkedProject: {
-      label: "Selected work",
-      href: "/#work",
-    },
-    sections: [
-      {
-        heading: "演示成功之后，还需要验证什么",
-        paragraphs: [
-          "一段成功的录屏，说明某个流程在当时的环境里跑通了。失败后能不能恢复、换个任务是否有效、模型表现怎样、能否稳定上线，还需要分别验证。",
-          "展示项目时，我希望读者能看出哪些行为实际跑过，哪些还只是设计设想。",
-        ],
-      },
-      {
-        heading: "讲项目时，我会先回答三个问题",
-        paragraphs: [
-          "第一，这个项目想解决什么具体问题？第二，用了什么方法，它如何改变系统的行为？第三，别人可以通过什么记录、测试或运行结果来核对？",
-          "按问题、方法和验证结果来组织内容，读者更容易抓住重点。我也能更早发现哪里还缺依据，避免页面做得很完整，实际实现却没有跟上。",
-        ],
-      },
-      {
-        heading: "把结论说到证据能支持的地方",
-        paragraphs: [
-          "如果数字来自项目记录、图示是根据源码整理的，或者基准测试没有重新跑过，就把这些情况写清楚。读者需要知道结论的依据，以及哪些地方还不能确定。",
-          "已经验证的行为、项目记录中的结果和下一步计划，各自说清楚，项目反而更容易被理解。",
-        ],
-      },
-    ],
-  },
+  memoryDesign as Note,
 ];
 
+export const blogCategories = ["Agent", "后训练", "模型"] as const;
+const categoryAliases: Record<string, typeof blogCategories[number]> = {
+  Agent: "Agent", Agents: "Agent", agent: "Agent",
+  "后训练": "后训练", "Post-training": "后训练", "post-training": "后训练",
+  "模型": "模型", Model: "模型", Models: "模型", LAR: "模型",
+};
+
 export const publishedContent: Note[] = (snapshot.enabled ? snapshot.posts as Note[] : seedNotes.map(note => ({ ...note, allowAssistant: true })))
-  .slice().sort((a, b) => b.date.localeCompare(a.date));
-export const notes = publishedContent.filter((note) => note.kind !== "reading");
+  .map(note => note.kind === "reading" ? note : {
+    ...note,
+    tags: blogCategories.filter(category => note.tags.some(tag => categoryAliases[tag] === category)),
+  })
+  .sort((a, b) => b.date.localeCompare(a.date));
+export const notes = publishedContent.filter((note) => note.kind !== "reading")
+  .sort((a, b) => a.date.localeCompare(b.date) || a.slug.localeCompare(b.slug))
+  .map((note, index) => ({ ...note, number: String(index + 1).padStart(2, "0") }));
 export const readingNotes = publishedContent.filter((note) => note.kind === "reading");
 export const contentVersion = snapshot.version;
 

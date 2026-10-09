@@ -167,11 +167,11 @@ export const projects: Project[] = [
     featured: true,
     categoryTags: ["AI / Agent", "Research"],
     role: "May – Aug 2026",
-    repoUrl: "https://github.com/kikiarya/Coding-Agent",
+    repoUrl: "https://github.com/kikiarya/Coding-Agent-Policy-Optimization",
     shortDescription:
       "Repository-level coding agent — model post-training and harness policy tuned together.",
     longDescription:
-      "A coding agent that can search a repo, edit files, run tests, and recover from a failed run. Two levers: train the model policy from real trajectories, and tune the harness — which tools are exposed, how much context goes in, when to retry or replan.",
+      "A coding agent that can search a repo, edit files, run tests, and recover from a failed run. Two levers: train the model policy from real trajectories, and tune the harness — which tools are exposed, how much context goes in, when to retry or replan. The project now also provides Kiki, a daily-use CLI and Web console for repository questions, code changes, test verification, and evidence-driven recovery.",
     techStack: [
       "Python",
       "PyTorch",
@@ -179,15 +179,33 @@ export const projects: Project[] = [
       "GRPO",
       "Qwen2.5-Coder-7B",
       "SWE-bench",
+      "SQLite",
+      "React",
+      "OpenAI-compatible API",
     ],
     context:
       "Most coding-agent work fixes either the model or the runtime. This project asks what each layer buys on its own, and what happens when you optimize both.",
     systemDesign:
       "Trajectories from a repository-level agent are split into success and failure. Failure-aware data feeds LoRA-SFT, then GRPO with rewards tied to task success, test output, recovery, and cost. On the harness side, tool surface, context window, and verification change with task state; progress detection, retry/replan, and checkpoint recovery cut loops and dead ends.",
+    userFlow:
+      "Configure a model → select a Git repository → ask read-only questions or use /edit → run the configured full test suite → review /diff. The Web console submits repair tasks into independent worktrees and shows execution events, tests, and patches.",
+    architecture:
+      "Kiki CLI / Web console → Model Policy + Harness Policy → repository tools and version guards → observations, tests, and memory → session / checkpoint consistency checks → reviewed patch. The capo entrypoint retains research, trajectory export, data preparation, training, and evaluation workflows.",
+    decisions: [
+      "Before writing, validate the version last read; after a conflict, reread and replan. Current read versions and full-test evidence govern writes and successful completion.",
+      "Separate working, factual, episodic, and procedural memory by repository. Facts retain source versions; changed sources invalidate old facts. Historical cases and recovery procedures guide actions without replacing current verification.",
+      "Resume validates kiki-session-v2 integrity, repository identity, and the original test command, preserves remaining budgets, and rebuilds read and verification evidence. Interrupted actions are not automatically replayed.",
+      "Pause after three identical actions without a state change, retaining changes and traces. Web checkpoint recovery checks state consistency before continuing.",
+      "Use OpenAI-compatible Chat Completions for remote providers or local Ollama. The preview command is an offline layout preview; doctor sends a small model request to check connectivity.",
+    ],
     llmWorkflow:
       "Locate → edit → run tests → recover on failure → verify",
     highlights: [
       "Self-built repo-level coding agent and execution environment",
+      "Kiki CLI: read-only questions, /edit, /diff, /memory, /retry, and saved sessions",
+      "Web console: independent worktrees, live execution events, tests, Diff, stop, and checkpoint recovery",
+      "Four memory types with repository isolation, source tracking, and version-based fact invalidation",
+      "File-version protection and full-test verification before successful completion",
       "Failure-aware trajectory data from SWE-smith for LoRA-SFT + GRPO on Qwen2.5-Coder-7B",
       "Reward from task success, test results, recovery, and execution cost",
       "Harness adjusts tool surface, context, and verification by state",
@@ -202,6 +220,18 @@ export const projects: Project[] = [
       { numeric: 15, prefix: "−", suffix: "%", decimals: 0, label: "tool calls" },
     ],
     diagrams: [
+      {
+        kind: "architecture",
+        caption: "Kiki daily-use execution flow. CLI edits the selected repository; Web repair tasks use independent worktrees.",
+        steps: [
+          { label: "CLI / Web", detail: "Select repository, model, and task" },
+          { label: "Model + Harness", detail: "Choose actions; manage tools, context, and verification" },
+          { label: "Version guard", detail: "Validate reads before applying changes" },
+          { label: "Full tests", detail: "Verify changes against the configured test command" },
+          { label: "Memory / Session", detail: "Retain sources, observations, and remaining budgets" },
+          { label: "Review Diff", detail: "Inspect the resulting patch" },
+        ],
+      },
       {
         kind: "editorial",
         figure: "coding-agent",
