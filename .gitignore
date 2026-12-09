@@ -44,3 +44,8 @@ audit/
 .vercel/
 .publishing/
 public/notion-media/
+
+docs
+
+# Local temporary files and verification output
+/tmp/

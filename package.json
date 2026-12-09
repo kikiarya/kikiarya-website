@@ -11,7 +11,8 @@
     "content:build": "npm run content:sync && next build",
     "test:content": "node --test scripts/sync-notion.test.mjs scripts/publishing.test.mjs",
     "test:assistant": "node --test scripts/assistant.test.cjs",
-    "content:check": "node --env-file-if-exists=.env.local scripts/sync-notion.mjs --dry-run"
+    "content:check": "node --env-file-if-exists=.env.local scripts/sync-notion.mjs --dry-run",
+    "test:assistant-ui": "node scripts/verify-assistant-scroll.cjs"
   },
   "dependencies": {
     "@upstash/ratelimit": "^2.1.0",
@@ -24,8 +25,8 @@
     "next": "^16.3.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "tailwind-merge": "^2.3.0",
-    "sharp": "0.35.3"
+    "sharp": "0.35.3",
+    "tailwind-merge": "^2.3.0"
   },
   "devDependencies": {
     "@types/node": "^20",

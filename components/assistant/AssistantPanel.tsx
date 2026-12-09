@@ -134,7 +134,7 @@ export default function AssistantPanel({ side, onClose, onStatus }: {
   const submit = (event: FormEvent) => { event.preventDefault(); void ask(question); };
 
   return (
-    <section className={`assistant-panel assistant-panel-${side}`} role="dialog" aria-label="Kikiarya 个人助手">
+    <section className={`assistant-panel assistant-panel-${side}`} role="dialog" aria-label="Kikiarya 个人助手" data-lenis-prevent="">
       <header className="assistant-panel-header">
         <div><p className="eyebrow">个人助手</p><h2>Ask Kiki</h2></div>
         <div className="assistant-toolbar">
@@ -145,7 +145,6 @@ export default function AssistantPanel({ side, onClose, onStatus }: {
       <div className="assistant-panel-body" role="log" aria-label="对话记录" aria-live="polite" aria-relevant="additions text">
         {!turns.length ? <div className="assistant-welcome">
           <p>你好，我是 Kikiarya 的网站小助手。想了解项目怎么做、遇到过什么问题，或她关注哪些技术，都可以问我。</p>
-          <p className="assistant-storage-note">对话仅保存在当前浏览器标签页，可随时清空。</p>
           <div className="assistant-suggestions">{suggestedQuestions.map(item => <button key={item} type="button" onClick={() => void ask(item)} disabled={!ready || pending}>{item}<ArrowUpRight size={13} aria-hidden="true" /></button>)}</div>
         </div> : turns.map(turn => <div className="assistant-turn" key={turn.id}>
           <div className="assistant-question"><span className="sr-only">你：</span>{turn.question}</div>

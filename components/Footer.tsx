@@ -1,6 +1,7 @@
 "use client";
 
 import type { MouseEvent } from "react";
+import { usePathname } from "next/navigation";
 import Container from "./Container";
 import { useMotionScene } from "./motion/MotionProvider";
 import ShortcutHint from "./ShortcutHint";
@@ -9,6 +10,7 @@ import OrnamentRule from "./decor/OrnamentRule";
 
 export default function Footer() {
   const { isCover, returnToCover } = useMotionScene();
+  const pathname = usePathname();
 
   const handleCover = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -24,6 +26,10 @@ export default function Footer() {
     >
       <Container className="py-10">
         <OrnamentRule className="mb-8 max-w-xs" />
+        {pathname === "/" ? <div className="footer-epigraph">
+          <p lang="en">Desire is the prophet of the soul.</p>
+          <p lang="zh-CN">欲望是灵魂的先知。</p>
+        </div> : null}
         <div className="flex flex-col sm:flex-row justify-between gap-4 text-[var(--sakura-muted)]">
         <a
           href="/"

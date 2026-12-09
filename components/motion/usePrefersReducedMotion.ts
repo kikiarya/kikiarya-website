@@ -1,23 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 
-/**
- * Framer's useReducedMotion() is `null` on the server and a boolean on the
- * client. Branching on it during render writes different HTML attributes
- * (style, animation, transform) and trips hydration.
- *
- * Until mount, treat motion as allowed so SSR and the first client paint
- * match. After mount, follow the real preference.
- */
+/** Match SSR on the first render, then subscribe to the live OS preference. */
 export function usePrefersReducedMotion() {
-  const raw = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
+  const [reduce, setReduce] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduce(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
   }, []);
 
-  return mounted ? !!raw : false;
+  return reduce;
 }

@@ -13,7 +13,7 @@ import { site } from "../lib/site";
 export default function Home() {
   return <>
     <section className="studio-hero"><Container><div className="studio-hero-grid">
-      <div><p className="eyebrow mb-6">Kiki / Research & engineering · 研究与工程</p><h1>I build agents<br/>that act, recover,<br/>and <em>improve.</em></h1><p className="studio-intro">我在悉尼大学读计算机科学硕士，关注 Agent 后训练、运行时可靠性，以及能与人互动的 AI 系统。</p><div className="flex flex-wrap gap-3 mt-7"><a href="#work" className="button-primary">View work / 查看项目 <ArrowUpRight size={15}/></a><Link href="/resume" className="button-ghost">Resume / 简历</Link><a href={site.githubUrl} className="button-ghost" target="_blank" rel="noreferrer">GitHub ↗</a></div><p className="hero-footnote"><span/> 正在寻找 AI 工程岗位 · 预计 2026 年 11 月毕业</p></div>
+      <div><p className="eyebrow mb-6">Kiki / Research & engineering · 研究与工程</p><h1>I build agents<br/>that act, recover,<br/>and <em>improve.</em></h1><div className="flex flex-wrap gap-3 mt-7"><a href="#work" className="button-primary">View work / 查看项目 <ArrowUpRight size={15}/></a><Link href="/resume" className="button-ghost">Resume / 简历</Link><a href={site.githubUrl} className="button-ghost" target="_blank" rel="noreferrer">GitHub ↗</a></div></div>
       <SystemCore/>
     </div></Container></section>
     <section id="work" className="studio-section selected-work-chapter">
